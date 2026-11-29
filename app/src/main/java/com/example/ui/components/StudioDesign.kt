@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val LingoBlue = Color(0xFF5556E8)
-val LingoViolet = Color(0xFF8F65F4)
+val LingoBlue = Color(0xFF2E9E2E)
+val LingoViolet = Color(0xFF58CC02)
 val LingoPeach = Color(0xFFFFBC83)
 val LingoMint = Color(0xFFBCF4DE)
-val LingoInk = Color(0xFF191B38)
+val LingoInk = Color(0xFF173B22)
 
 /** Original vector companion. No remote images or loading are needed. */
 @Composable

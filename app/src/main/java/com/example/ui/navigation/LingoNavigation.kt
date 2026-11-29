@@ -21,7 +21,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.EmojiEvents
@@ -97,49 +103,58 @@ enum class PrimaryNavTab(
     val unselectedIcon: ImageVector,
     val testTag: String
 ) {
-    HOME(
-        destination = LingoDestination.HOME,
-        labelRes = R.string.nav_home,
-        selectedIcon = Icons.Filled.Home,
-        unselectedIcon = Icons.Outlined.Home,
-        testTag = "nav_tab_home"
-    ),
-    MY_LEARNING(
+    PATH(
         destination = LingoDestination.LEARNING,
-        labelRes = R.string.nav_learning,
-        selectedIcon = Icons.Filled.MenuBook,
-        unselectedIcon = Icons.Outlined.MenuBook,
+        labelRes = R.string.nav_path,
+        selectedIcon = Icons.Filled.Map,
+        unselectedIcon = Icons.Outlined.Map,
         testTag = "nav_tab_learning"
     ),
-    PROGRESS(
+    PRACTICE(
+        destination = LingoDestination.HOME,
+        labelRes = R.string.nav_practice,
+        selectedIcon = Icons.Filled.FitnessCenter,
+        unselectedIcon = Icons.Outlined.FitnessCenter,
+        testTag = "nav_tab_home"
+    ),
+    TUTOR(
+        destination = LingoDestination.AI_TUTOR,
+        labelRes = R.string.nav_tutor_short,
+        selectedIcon = Icons.Filled.AutoAwesome,
+        unselectedIcon = Icons.Outlined.AutoAwesome,
+        testTag = "nav_tab_tutor"
+    ),
+    PROFILE(
         destination = LingoDestination.PROGRESS,
-        labelRes = R.string.nav_progress,
-        selectedIcon = Icons.Filled.EmojiEvents,
-        unselectedIcon = Icons.Outlined.EmojiEvents,
+        labelRes = R.string.nav_me,
+        selectedIcon = Icons.Filled.Person,
+        unselectedIcon = Icons.Outlined.Person,
         testTag = "nav_tab_progress"
     )
 }
 
 fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
-    LingoDestination.HOME,
-    LingoDestination.SETTINGS,
-    LingoDestination.ADMIN -> PrimaryNavTab.HOME
+    LingoDestination.LEARNING -> PrimaryNavTab.PATH
 
-    LingoDestination.LEARNING,
+    LingoDestination.HOME,
     LingoDestination.STORIES,
     LingoDestination.VIDEOS,
     LingoDestination.PRONUNCIATION,
-    LingoDestination.AI_TUTOR,
     LingoDestination.SKILLS,
-    LingoDestination.REVIEW -> PrimaryNavTab.MY_LEARNING
+    LingoDestination.TESTS,
+    LingoDestination.REVIEW -> PrimaryNavTab.PRACTICE
+
+    LingoDestination.AI_TUTOR -> PrimaryNavTab.TUTOR
 
     LingoDestination.PROGRESS,
-    LingoDestination.TESTS -> PrimaryNavTab.PROGRESS
+    LingoDestination.SETTINGS,
+    LingoDestination.ADMIN -> PrimaryNavTab.PROFILE
 }
 
 fun LingoDestination.isTopLevelTab(): Boolean =
     this == LingoDestination.HOME ||
         this == LingoDestination.LEARNING ||
+        this == LingoDestination.AI_TUTOR ||
         this == LingoDestination.PROGRESS
 
 fun routeToDestination(route: String?): LingoDestination =
@@ -178,7 +193,7 @@ fun LingoTopBar(
     TopAppBar(
         title = {
             Text(
-                text = if (currentDestination == LingoDestination.HOME) appTitle else currentDestination.labelAr,
+                text = if (currentDestination == LingoDestination.LEARNING) appTitle else currentDestination.labelAr,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -396,7 +411,7 @@ fun LingoNavHost(
     Column(modifier = modifier) {
     NavHost(
         navController = navController,
-        startDestination = LingoDestination.HOME.route,
+        startDestination = LingoDestination.LEARNING.route,
         modifier = Modifier.weight(1f).fillMaxSize(),
         enterTransition = { fadeIn(animationSpec = tween(200)) },
         exitTransition = { fadeOut(animationSpec = tween(160)) }

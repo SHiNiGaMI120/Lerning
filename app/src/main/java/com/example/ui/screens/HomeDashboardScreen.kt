@@ -95,8 +95,8 @@ import com.google.firebase.Timestamp
 import java.util.Calendar
 
 enum class LingoDestination(val route: String, val labelAr: String) {
-    HOME("home", "الرئيسية"),
-    LEARNING("learning", "تعلمي والمنهج"),
+    HOME("home", "التدريب"),
+    LEARNING("learning", "المسار"),
     STORIES("stories", "القصص التفاعلية"),
     VIDEOS("videos", "فيديوهات حقيقية"),
     PRONUNCIATION("pronunciation", "مختبر النطق"),
@@ -104,7 +104,7 @@ enum class LingoDestination(val route: String, val labelAr: String) {
     SKILLS("skills", "المهارات الأربع"),
     TESTS("tests", "الاختبارات"),
     REVIEW("review", "المراجعة الذكية"),
-    PROGRESS("progress", "التقدم والإنجازات"),
+    PROGRESS("progress", "أنا"),
     SETTINGS("settings", "الإعدادات"),
     ADMIN("admin", "لوحة الإدارة")
 }
@@ -244,7 +244,7 @@ fun HomeDashboardScreen(
         item {
             Card(shape = RoundedCornerShape(32.dp), modifier = Modifier.fillMaxWidth().testTag("home_greeting_banner")) {
                 Column(
-                    Modifier.background(Brush.linearGradient(listOf(Color(0xFF5755E7), Color(0xFF7560EB), Color(0xFF936BE8)))).padding(20.dp),
+                    Modifier.background(Brush.linearGradient(listOf(Color(0xFF2E9E2E), Color(0xFF45B52F), Color(0xFF6CCB3A)))).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

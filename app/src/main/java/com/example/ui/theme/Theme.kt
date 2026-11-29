@@ -34,10 +34,10 @@ private val LingoLightColorScheme = lightColorScheme(
     onSurfaceVariant = MutedOnSurface,
     outline = WarmOutline,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFEEEFFA),
-    surfaceContainer = Color(0xFFE9EBF7),
-    surfaceContainerHigh = Color(0xFFE1E4F2),
-    surfaceContainerHighest = Color(0xFFDADDEA),
+    surfaceContainerLow = Color(0xFFEDF6E8),
+    surfaceContainer = Color(0xFFE6F0E1),
+    surfaceContainerHigh = Color(0xFFDDE9D7),
+    surfaceContainerHighest = Color(0xFFD5E2CF),
     error = ErrorCrimson
 )
 
@@ -61,11 +61,11 @@ private val LingoDarkColorScheme = darkColorScheme(
     surfaceVariant = MidnightSurfaceVariant,
     onSurfaceVariant = CloudMuted,
     outline = MidnightOutline,
-    surfaceContainerLowest = Color(0xFF0B0D1C),
-    surfaceContainerLow = Color(0xFF1B1F36),
-    surfaceContainer = Color(0xFF222740),
-    surfaceContainerHigh = Color(0xFF2B304B),
-    surfaceContainerHighest = Color(0xFF333A56),
+    surfaceContainerLowest = Color(0xFF0B130E),
+    surfaceContainerLow = Color(0xFF1B2820),
+    surfaceContainer = Color(0xFF223027),
+    surfaceContainerHigh = Color(0xFF2A3A30),
+    surfaceContainerHighest = Color(0xFF33463A),
     error = DarkErrorCrimson
 )
 
