@@ -209,7 +209,10 @@ fun HomeDashboardScreen(
         else -> stringResource(R.string.home_greeting_evening, profile.displayName)
     }
     val dailyGoalMinutes = profile.dailyGoalMinutes.coerceAtLeast(5L)
-    val dailyProgressRatio = (profile.listeningMinutes.toFloat() / dailyGoalMinutes.toFloat()).coerceIn(0f, 1f)
+    val dailyPrefs = androidx.compose.ui.platform.LocalContext.current
+        .getSharedPreferences("lingo_daily_progress", android.content.Context.MODE_PRIVATE)
+    val todayMinutes = com.example.core.DailyProgress.todayMinutes(dailyPrefs, profile.userId, profile.listeningMinutes, System.currentTimeMillis())
+    val dailyProgressRatio = (todayMinutes.toFloat() / dailyGoalMinutes.toFloat()).coerceIn(0f, 1f)
 
     var showExplore by remember { mutableStateOf(false) }
     val dailySteps = dailyJourneyCompletion(activeLang.code, lessonProgress, pronunciationLogs, tutorMessages, reviewCards, now)
@@ -1172,6 +1175,10 @@ fun ProgressGamificationScreen(
         WeeklyChallengeUi("exam_pass", "اجتز اختبار CEFR بنسبة ≥80%", passedExams.count { isThisWeek(it.createdAt) }, 1, 100L)
     )
 
+    val progressPrefs = androidx.compose.ui.platform.LocalContext.current
+        .getSharedPreferences("lingo_daily_progress", android.content.Context.MODE_PRIVATE)
+    val progressTodayMinutes = com.example.core.DailyProgress.todayMinutes(progressPrefs, profile.userId, profile.listeningMinutes, System.currentTimeMillis())
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -1200,7 +1207,7 @@ fun ProgressGamificationScreen(
                         Text("السلسلة: ${profile.streakDays} يوم 🔥", fontWeight = FontWeight.Bold)
                     }
                     LinearProgressIndicator(
-                        progress = { (profile.listeningMinutes.toFloat() / profile.dailyGoalMinutes.coerceAtLeast(1)).coerceIn(0.1f, 1f) },
+                        progress = { (progressTodayMinutes.toFloat() / profile.dailyGoalMinutes.coerceAtLeast(1)).coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(100.dp))
                     )
                     Text(

@@ -138,26 +138,27 @@ class LingoRepository(
         }
     }
 
-    private fun computeUpdatedStreak(lastUpdated: Timestamp?, currentStreak: Long): Long {
-        val base = currentStreak.coerceAtLeast(1L)
-        val lastMs = lastUpdated?.toDate()?.time ?: return base
-        val dayMs = 86_400_000L
-        val lastDay = lastMs / dayMs
-        val today = System.currentTimeMillis() / dayMs
-        val diff = today - lastDay
-        return when {
-            diff <= 0L -> base
-            diff == 1L -> (base + 1L).coerceAtMost(10000L)
-            else -> 1L
-        }
-    }
+    private fun computeUpdatedStreak(lastUpdated: Timestamp?, currentStreak: Long): Long =
+        com.example.core.DailyProgress.nextStreak(
+            lastActiveMs = lastUpdated?.toDate()?.time,
+            current = currentStreak,
+            nowMs = System.currentTimeMillis()
+        )
 
     suspend fun updateProfileFields(updates: Map<String, Any>): Result<Unit> {
         val uid = auth.currentUser?.uid
         val path = "users/${uid ?: "unauthenticated"}"
         return try {
             val verifiedUid = requireUserId()
+            // Any profile write refreshes updatedAt, so recompute the streak first or a
+            // missed-days gap would never reset after, say, changing the daily goal.
+            val streakFix: Long? = if (updates.containsKey("streakDays")) null else runCatching {
+                val cur = db.collection("users").document(verifiedUid).get().await()
+                    .toObject(UserProfile::class.java)
+                cur?.let { computeUpdatedStreak(it.updatedAt, it.streakDays).takeIf { n -> n != it.streakDays } }
+            }.getOrNull()
             val safeUpdates = updates.toMutableMap().apply {
+                if (streakFix != null) put("streakDays", streakFix)
                 remove("userId")
                 remove("createdAt")
                 remove("role")
