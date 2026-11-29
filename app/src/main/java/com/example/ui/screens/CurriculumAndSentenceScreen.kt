@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
@@ -464,6 +465,27 @@ fun CurriculumAndSentenceScreen(
             }
         }
 
+        // Game map: stages on a winding path; tapping an open stage shows its lessons below
+        item(key = "level_path_map") {
+            val stages = units.map { u ->
+                val total = u.lessonTitlesAr.size
+                val doneN = (1..total).count { lNo ->
+                    completedIds.contains("${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${u.number}_l$lNo")
+                }
+                val complete = total > 0 && doneN >= total
+                MapStage(
+                    number = u.number, title = u.titleAr, done = doneN, total = total,
+                    locked = com.example.core.LevelMap.isStageLocked(u.number, complete, nextTarget.unitNumber),
+                    current = u.number == nextTarget.unitNumber && !complete
+                )
+            }
+            LevelPathMap(
+                stages = stages,
+                selectedStage = selectedUnitNumber,
+                onStageClick = { selectedUnitNumber = it.number }
+            )
+        }
+
         // 5) 12 Visual Game Units with Stepping Lesson Nodes
         items(units, key = { it.number }) { unit ->
             val isExpanded = selectedUnitNumber == unit.number
@@ -473,6 +495,7 @@ fun CurriculumAndSentenceScreen(
                 completedIds.contains(pid)
             }
             val unitCompleted = doneInUnit >= unit.lessonTitlesAr.size
+            val unitLocked = com.example.core.LevelMap.isStageLocked(unit.number, unitCompleted, nextTarget.unitNumber)
 
             ElevatedCard(
                 shape = RoundedCornerShape(22.dp),
@@ -490,7 +513,7 @@ fun CurriculumAndSentenceScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                selectedUnitNumber = if (isExpanded) 0 else unit.number
+                                if (!unitLocked) selectedUnitNumber = if (isExpanded) 0 else unit.number
                             }
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -600,6 +623,7 @@ fun CurriculumAndSentenceScreen(
                                 val progressId = "${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${unit.number}_l$lessonNo"
                                 val done = completedIds.contains(progressId)
                                 val isNextUp = unit.number == nextTarget.unitNumber && lessonNo == nextTarget.lessonNumber
+                                val lessonLocked = com.example.core.LevelMap.isLessonLocked(unit.number, lessonNo, done, nextTarget.unitNumber, nextTarget.lessonNumber)
 
                                 Card(
                                     shape = RoundedCornerShape(16.dp),
@@ -614,7 +638,7 @@ fun CurriculumAndSentenceScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
-                                        .clickable {
+                                        .clickable(enabled = !lessonLocked) {
                                             selectedUnitNumber = unit.number
                                             selectedLessonNumber = lessonNo
                                             activeLessonTitle = lessonTitle
@@ -650,6 +674,12 @@ fun CurriculumAndSentenceScreen(
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 when {
+                                                    lessonLocked -> Icon(
+                                                        Icons.Filled.Lock,
+                                                        contentDescription = "مقفل حتى تكمل الدرس السابق",
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
                                                     done -> Icon(
                                                         Icons.Filled.Check,
                                                         contentDescription = "مكتمل",
