@@ -280,7 +280,13 @@ class LingoRepository(
         val path = "users/${uid ?: "unauthenticated"}/reviewCards"
         return try {
             val verifiedUid = requireUserId()
-            val docRef = db.collection("users").document(verifiedUid).collection("reviewCards").document()
+            val cards = db.collection("users").document(verifiedUid).collection("reviewCards")
+            // Skip exact duplicates so auto-saved and hand-saved sentences don't pile up.
+            val already = runCatching {
+                cards.whereEqualTo("sentenceText", sentenceText.trim().take(500)).limit(1).get().await().isEmpty.not()
+            }.getOrDefault(false)
+            if (already) return Result.success(Unit)
+            val docRef = cards.document()
             val payload = mapOf(
                 "sentenceText" to sentenceText.trim().take(500),
                 "arabicTranslation" to arabicTranslation.trim().take(500),

@@ -178,6 +178,20 @@ class AiTutorViewModel(
                 )
                 _sessionScorecardState.value = AiOpState.Success(scorecard)
                 repository.rewardXp(xpDelta = 20L)
+                // Mistake tracking: keep the practice sentence for this session's recurring
+                // mistakes in the spaced-repetition deck automatically (duplicates are skipped).
+                if (scorecard.correctivePracticeSentence.isNotBlank()) {
+                    runCatching {
+                        repository.saveReviewCard(
+                            sentenceText = scorecard.correctivePracticeSentence,
+                            arabicTranslation = scorecard.nextFocusTipAr.ifBlank { scenario.titleAr },
+                            language = language.code,
+                            dialect = dialect.code,
+                            cefrLevel = cefrLevel.code,
+                            grammarNote = scorecard.recurringMistakesAr.joinToString(" • ").ifBlank { "من أخطاء جلسة المدرس الذكي" }
+                        )
+                    }
+                }
             } catch (e: TimeoutCancellationException) {
                 _sessionScorecardState.value = AiOpState.Error("انتهت مهلة إعداد تقرير الجلسة. حاول مرة أخرى.")
             } catch (e: CancellationException) {
