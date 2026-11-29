@@ -39,19 +39,24 @@ private const val FAST_MODEL = "gemini-3.5-flash-lite"
 
 class LingoAiRepository {
 
+    // Non-fatal App Check warm-up. Enforcement is server-side: if the token cannot be fetched
+    // (for example reCAPTCHA "Too many attempts"), still try the request instead of blocking the
+    // user, and pause token attempts for 2 minutes so we stop hammering reCAPTCHA.
+    @Volatile private var appCheckCooldownUntil = 0L
+
     private suspend fun ensureAppCheckReady() {
+        if (System.currentTimeMillis() < appCheckCooldownUntil) return
         try {
-            withTimeout(12_000L) {
+            withTimeout(8_000L) {
                 FirebaseAppCheck.getInstance().getAppCheckToken(false).await()
             }
-        } catch (e: TimeoutCancellationException) {
-            Log.e(TAG, "App Check token timed out after 12s (mode=$activeAppCheckMode)", e)
-            throw IllegalStateException("APPCHECK_TIMEOUT:$activeAppCheckMode", e)
         } catch (e: CancellationException) {
-            throw e
+            if (e !is TimeoutCancellationException) throw e
+            appCheckCooldownUntil = System.currentTimeMillis() + 120_000L
+            Log.w(TAG, "App Check token timed out (mode=$activeAppCheckMode); continuing without waiting")
         } catch (e: Exception) {
-            Log.e(TAG, "App Check token failed (mode=$activeAppCheckMode)", e)
-            throw IllegalStateException("APPCHECK_ERROR:$activeAppCheckMode:${e.localizedMessage ?: e.javaClass.simpleName}", e)
+            appCheckCooldownUntil = System.currentTimeMillis() + 120_000L
+            Log.w(TAG, "App Check token failed (mode=$activeAppCheckMode): ${e.localizedMessage}; continuing")
         }
     }
 
@@ -321,18 +326,39 @@ class LingoAiRepository {
             val retryable = msg.contains("allotted time", ignoreCase = true) ||
                 msg.contains("timeout", ignoreCase = true) ||
                 msg.contains("not found", ignoreCase = true) ||
-                msg.contains("404", ignoreCase = true)
+                msg.contains("404", ignoreCase = true) ||
+                msg.contains("503", ignoreCase = true) ||
+                msg.contains("429", ignoreCase = true) ||
+                msg.contains("overloaded", ignoreCase = true) ||
+                msg.contains("high demand", ignoreCase = true) ||
+                msg.contains("quota", ignoreCase = true)
             if (!retryable) throw e
             Log.w(TAG, "Primary tutor model retryable error ($msg); trying fallback model", e)
         }
 
         if (replyText.isBlank()) {
-            val fallbackModel = createTutorModel(systemPrompt, deepThinking = false, useFastModel = false)
-            val fallbackChat = fallbackModel.startChat(history = sanitizedHistory)
-            val reply = withTimeout(22_000L) {
-                fallbackChat.sendMessage(userInput)
+            // Free-tier capacity can return 503/429 briefly: try the other model, then one more
+            // time after a short pause, before showing an error.
+            var lastError: Exception? = null
+            for (attempt in 0 until 2) {
+                if (attempt > 0) kotlinx.coroutines.delay(2_000L)
+                try {
+                    val fallbackModel = createTutorModel(systemPrompt, deepThinking = false, useFastModel = attempt == 1)
+                    val fallbackChat = fallbackModel.startChat(history = sanitizedHistory)
+                    val reply = withTimeout(22_000L) {
+                        fallbackChat.sendMessage(userInput)
+                    }
+                    replyText = reply.text.orEmpty().trim()
+                    if (replyText.isNotBlank()) break
+                } catch (e: TimeoutCancellationException) {
+                    lastError = e
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    lastError = e
+                }
             }
-            replyText = reply.text.orEmpty().trim()
+            if (replyText.isBlank() && lastError != null) throw lastError
         }
 
         if (replyText.isBlank()) {

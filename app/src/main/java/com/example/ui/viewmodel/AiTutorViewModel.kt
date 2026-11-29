@@ -284,7 +284,8 @@ class AiTutorViewModel(
         onSpokenReply: ((String) -> Unit)? = null
     ) {
         val trimmed = userInput.trim()
-        if (trimmed.isEmpty()) return
+        // Ignore empty or punctuation-only input (e.g. a lone "."), so no empty bubble is saved.
+        if (trimmed.none { it.isLetterOrDigit() }) return
 
         tutorJob?.cancel()
         tutorJob = viewModelScope.launch {
