@@ -238,8 +238,10 @@ class LingoViewModel(
                 lessonNumber = lessonNumber,
                 contentType = contentType,
                 score = score
-            ).onSuccess {
-                _statusBanner.value = "أحسنت! تم تسجيل الإنجاز وإضافة +40 XP"
+            ).onSuccess { firstTime ->
+                // XP is only granted the first time a lesson is completed, so say so honestly.
+                _statusBanner.value = if (firstTime) "أحسنت! تم تسجيل الإنجاز وإضافة +40 XP"
+                else "أحسنت! أعدت الدرس (النقاط تُمنح أول مرة فقط)"
             }.onFailure {
                 _statusBanner.value = "تعذر حفظ التقدم: ${it.localizedMessage}"
             }

@@ -595,7 +595,7 @@ class LingoRepository(
         lessonNumber: Int,
         contentType: String,
         score: Int
-    ): Result<Unit> {
+    ): Result<Boolean> {
         val uid = auth.currentUser?.uid
         val safeId = progressId.replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(100)
         val path = "users/${uid ?: "unauthenticated"}/lessonProgress/$safeId"
@@ -604,6 +604,7 @@ class LingoRepository(
             val docRef = db.collection("users").document(verifiedUid)
                 .collection("lessonProgress").document(safeId)
             val snap = docRef.get().await()
+            var firstCompletion = false
             if (snap.exists()) {
                 docRef.update(
                     mapOf(
@@ -627,8 +628,9 @@ class LingoRepository(
                     )
                 ).await()
                 rewardXp(xpDelta = 40L, listeningDeltaMinutes = 4L, lessonCompletedDelta = 1L)
+                firstCompletion = true
             }
-            Result.success(Unit)
+            Result.success(firstCompletion)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
