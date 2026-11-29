@@ -17,8 +17,14 @@ object ProgressStats {
     /** How many of the last 7 local days (today included) have at least one activity time. */
     fun activeDaysLast7(activityMs: List<Long>, nowMs: Long): Int =
         activityMs
-            .filter { DailyProgress.localDayDiff(it, nowMs) in 0L..6L }
-            .map { DailyProgress.dayKey(it) }
+            .map { localDay(it) to localDay(nowMs) }
+            .filter { (day, today) -> today - day in 0L..6L }
+            .map { it.first }
             .toSet()
             .size
+
+    private fun localDay(ms: Long): Long {
+        val offset = java.util.TimeZone.getDefault().getOffset(ms).toLong()
+        return Math.floorDiv(ms + offset, 86_400_000L)
+    }
 }
