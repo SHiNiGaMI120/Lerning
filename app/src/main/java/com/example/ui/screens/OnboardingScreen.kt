@@ -24,6 +24,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,13 +77,26 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Spacer(Modifier.height(8.dp))
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(112.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    com.example.ui.components.LumoCompanion(
+                        Modifier.size(100.dp),
+                        if (step == 2) com.example.ui.components.LumoMood.CHEER else com.example.ui.components.LumoMood.HAPPY
+                    )
+                }
                 Text(
                     text = "أهلاً بيك في LingoWorld AI 👋",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "٣ أسئلة بسيطة والتطبيق يظبط نفسه على مستواك وهدفك",
+                    text = "٣ أسئلة سريعة، وبعدها تبدأ أول درس على طول",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -183,7 +198,7 @@ fun OnboardingScreen(
                         .testTag("onboarding_next_button")
                 ) {
                     Text(
-                        text = if (saving) "بنحفظ اختياراتك..." else if (step < 2) "التالي" else "يلا نبدأ 🚀",
+                        text = if (saving) "بنحفظ اختياراتك..." else if (step < 2) "التالي" else "يلا نبدأ أول درس 🚀",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
