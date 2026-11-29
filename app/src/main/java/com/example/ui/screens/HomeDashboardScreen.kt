@@ -1214,6 +1214,24 @@ fun ProgressGamificationScreen(
                         text = "الدروس المكتملة: ${profile.completedLessonsCount} • البطاقات المحفوظة: ${reviewCards.size} • تدريبات النطق: ${pronunciationLogs.size}",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    val statsNow = System.currentTimeMillis()
+                    val reviewSummary = com.example.core.ProgressStats.reviewSummary(
+                        reviewCards.map { it.masteryScore }, reviewCards.map { it.nextReviewEpochMs }, statsNow
+                    )
+                    val activeDays = com.example.core.ProgressStats.activeDaysLast7(
+                        (lessonProgress.mapNotNull { it.createdAt?.toDate()?.time } +
+                            pronunciationLogs.mapNotNull { it.createdAt?.toDate()?.time } +
+                            reviewCards.mapNotNull { it.updatedAt?.toDate()?.time }),
+                        statsNow
+                    )
+                    Text(
+                        text = "المراجعة: ${reviewSummary.due} مستحقة الآن • ${reviewSummary.mastered} متقنة • ${reviewSummary.learning} قيد التعلم • متوسط الإتقان ${reviewSummary.avgMastery}%",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "أيام النشاط في آخر 7 أيام: $activeDays من 7",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }
