@@ -118,6 +118,27 @@ fun CurriculumAndSentenceScreen(
         findNextLessonTarget(units, completedIds, activeLang, activeLevel)
     }
 
+    fun stageOf(u: com.example.data.model.CurriculumUnit): MapStage {
+        val total = u.lessonTitlesAr.size
+        val doneN = (1..total).count { lNo ->
+            completedIds.contains("${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${u.number}_l$lNo")
+        }
+        val complete = total > 0 && doneN >= total
+        return MapStage(
+            number = u.number, title = u.titleAr, done = doneN, total = total,
+            locked = com.example.core.LevelMap.isStageLocked(u.number, complete, nextTarget.unitNumber),
+            current = u.number == nextTarget.unitNumber && !complete
+        )
+    }
+    var stageDialogUnit by remember { mutableIntStateOf(0) }
+    var celebrateStage by remember { mutableIntStateOf(0) }
+    val stagesCompleteNow = units.count { stageOf(it).complete }
+    var lastStagesComplete by remember(activeLang, activeLevel) { mutableIntStateOf(-1) }
+    LaunchedEffect(stagesCompleteNow, activeLang, activeLevel) {
+        if (lastStagesComplete >= 0 && stagesCompleteNow > lastStagesComplete) celebrateStage = stagesCompleteNow
+        lastStagesComplete = stagesCompleteNow
+    }
+
     var selectedUnitNumber by remember(activeLang, activeLevel) {
         mutableIntStateOf(nextTarget.unitNumber)
     }
@@ -174,6 +195,47 @@ fun CurriculumAndSentenceScreen(
             }
         )
         return
+    }
+
+    units.firstOrNull { it.number == stageDialogUnit }?.let { dlgUnit ->
+        StageDialog(
+            unit = dlgUnit,
+            stage = stageOf(dlgUnit),
+            completedIds = completedIds,
+            nextUnit = nextTarget.unitNumber,
+            nextLesson = nextTarget.lessonNumber,
+            generating = aiUnitLessonState is AiOpState.Loading && generatingUnitNo == dlgUnit.number,
+            generateError = if (aiUnitLessonState is AiOpState.Error && generatingUnitNo == dlgUnit.number)
+                (aiUnitLessonState as AiOpState.Error).message else null,
+            onDismiss = { stageDialogUnit = 0 },
+            onStartLesson = { lessonNo, title ->
+                selectedUnitNumber = dlgUnit.number
+                selectedLessonNumber = lessonNo
+                activeLessonTitle = title
+                activeSentenceStudio = CurriculumCatalog.sentencesFor(activeLang, activeLevel, dlgUnit.number, lessonNo)
+                stageDialogUnit = 0
+            },
+            onGenerateBonus = {
+                generatingUnitNo = dlgUnit.number
+                selectedUnitNumber = dlgUnit.number
+                selectedLessonNumber = currentSubLevel
+                activeLessonTitle = "تحدي الذكاء الاصطناعي • ${dlgUnit.titleAr}"
+                aiViewModel.generateUnitLesson(
+                    language = activeLang,
+                    dialect = activeDialect,
+                    cefrLevel = activeLevel,
+                    unitNumber = dlgUnit.number,
+                    unitTitleAr = dlgUnit.titleAr,
+                    subLevel = currentSubLevel
+                ) { freshSentences ->
+                    activeSentenceStudio = freshSentences
+                    stageDialogUnit = 0
+                }
+            }
+        )
+    }
+    if (celebrateStage > 0) {
+        StageCelebrationDialog(stageNumber = celebrateStage, onContinue = { celebrateStage = 0 })
     }
 
     LazyColumn(
@@ -465,346 +527,13 @@ fun CurriculumAndSentenceScreen(
             }
         }
 
-        // Game map: stages on a winding path; tapping an open stage shows its lessons below
+        // Game map: tap a stage to open its lessons right away
         item(key = "level_path_map") {
-            val stages = units.map { u ->
-                val total = u.lessonTitlesAr.size
-                val doneN = (1..total).count { lNo ->
-                    completedIds.contains("${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${u.number}_l$lNo")
-                }
-                val complete = total > 0 && doneN >= total
-                MapStage(
-                    number = u.number, title = u.titleAr, done = doneN, total = total,
-                    locked = com.example.core.LevelMap.isStageLocked(u.number, complete, nextTarget.unitNumber),
-                    current = u.number == nextTarget.unitNumber && !complete
-                )
-            }
+            val stages = units.map { u -> stageOf(u) }
             LevelPathMap(
                 stages = stages,
-                selectedStage = selectedUnitNumber,
-                onStageClick = { selectedUnitNumber = it.number }
+                onStageClick = { stageDialogUnit = it.number }
             )
-        }
-
-        // 5) 12 Visual Game Units with Stepping Lesson Nodes
-        items(units, key = { it.number }) { unit ->
-            val isExpanded = selectedUnitNumber == unit.number
-            val isCurrentUnit = unit.number == nextTarget.unitNumber
-            val doneInUnit = (1..unit.lessonTitlesAr.size).count { lNo ->
-                val pid = "${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${unit.number}_l$lNo"
-                completedIds.contains(pid)
-            }
-            val unitCompleted = doneInUnit >= unit.lessonTitlesAr.size
-            val unitLocked = com.example.core.LevelMap.isStageLocked(unit.number, unitCompleted, nextTarget.unitNumber)
-
-            ElevatedCard(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = when {
-                        isCurrentUnit -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        unitCompleted -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        else -> MaterialTheme.colorScheme.surface
-                    }
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                if (!unitLocked) selectedUnitNumber = if (isExpanded) 0 else unit.number
-                            }
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            // Stage Number Node
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        when {
-                                            unitCompleted -> MaterialTheme.colorScheme.primary
-                                            isCurrentUnit -> MaterialTheme.colorScheme.tertiary
-                                            else -> MaterialTheme.colorScheme.surfaceVariant
-                                        }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (unitCompleted) {
-                                    Icon(
-                                        Icons.Filled.Check,
-                                        contentDescription = "مرحلة مكتملة",
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                } else {
-                                    Text(
-                                        text = "${unit.number}",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = if (isCurrentUnit) MaterialTheme.colorScheme.onTertiary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = "المرحلة ${unit.number}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (isCurrentUnit) {
-                                        StatusPill(
-                                            text = "أنت هنا",
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                                        )
-                                    } else {
-                                        StatusPill(
-                                            text = unit.themeTagAr,
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = unit.titleAr,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    LinearProgressIndicator(
-                                        progress = { (doneInUnit.toFloat() / unit.lessonTitlesAr.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(6.dp)
-                                            .clip(RoundedCornerShape(100.dp))
-                                    )
-                                    Text(
-                                        text = "$doneInUnit/${unit.lessonTitlesAr.size}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = "عرض دروس المرحلة"
-                        )
-                    }
-
-                    if (isExpanded) {
-                        Spacer(Modifier.height(12.dp))
-                        HorizontalDivider()
-                        Spacer(Modifier.height(12.dp))
-
-                        // Stepping Game Lesson Nodes
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            unit.lessonTitlesAr.forEachIndexed { idx, lessonTitle ->
-                                val lessonNo = idx + 1
-                                val progressId = "${activeLang.code.lowercase()}_${activeLevel.code.lowercase()}_u${unit.number}_l$lessonNo"
-                                val done = completedIds.contains(progressId)
-                                val isNextUp = unit.number == nextTarget.unitNumber && lessonNo == nextTarget.lessonNumber
-                                val lessonLocked = com.example.core.LevelMap.isLessonLocked(unit.number, lessonNo, done, nextTarget.unitNumber, nextTarget.lessonNumber)
-
-                                Card(
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = when {
-                                            isNextUp -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
-                                            done -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-                                            else -> MaterialTheme.colorScheme.surfaceContainerLow
-                                        }
-                                    ),
-                                    border = if (isNextUp) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 56.dp)
-                                        .clickable(enabled = !lessonLocked) {
-                                            selectedUnitNumber = unit.number
-                                            selectedLessonNumber = lessonNo
-                                            activeLessonTitle = lessonTitle
-                                            activeSentenceStudio = CurriculumCatalog.sentencesFor(
-                                                activeLang, activeLevel, unit.number, lessonNo
-                                            )
-                                        }
-                                        .testTag("lesson_u${unit.number}_l$lessonNo")
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(34.dp)
-                                                    .clip(CircleShape)
-                                                    .background(
-                                                        when {
-                                                            done -> MaterialTheme.colorScheme.primary
-                                                            isNextUp -> MaterialTheme.colorScheme.tertiary
-                                                            else -> MaterialTheme.colorScheme.surfaceVariant
-                                                        }
-                                                    ),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                when {
-                                                    lessonLocked -> Icon(
-                                                        Icons.Filled.Lock,
-                                                        contentDescription = "مقفل حتى تكمل الدرس السابق",
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.size(18.dp)
-                                                    )
-                                                    done -> Icon(
-                                                        Icons.Filled.Check,
-                                                        contentDescription = "مكتمل",
-                                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                                        modifier = Modifier.size(18.dp)
-                                                    )
-                                                    isNextUp -> Icon(
-                                                        Icons.Filled.PlayArrow,
-                                                        contentDescription = "دورك الآن",
-                                                        tint = MaterialTheme.colorScheme.onTertiary,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
-                                                    else -> Text(
-                                                        text = "$lessonNo",
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                            }
-                                            Column {
-                                                Text(
-                                                    text = lessonTitle,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = if (isNextUp) FontWeight.ExtraBold else FontWeight.Medium
-                                                )
-                                                if (isNextUp) {
-                                                    Text(
-                                                        text = "دورك الآن • 3 جولات تفاعلية (+40 XP)",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                }
-                                            }
-                                        }
-
-                                        when {
-                                            done -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(
-                                                    Icons.Filled.Star,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.tertiary,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Spacer(Modifier.width(2.dp))
-                                                Text(
-                                                    text = "مكتمل",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                            isNextUp -> Surface(
-                                                shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.primary
-                                            ) {
-                                                Text(
-                                                    text = "العب ▶",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.onPrimary,
-                                                    fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                                                )
-                                            }
-                                            else -> Text(
-                                                text = "ابدأ",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(12.dp))
-
-                        // AI Bonus Challenge Generator for this Unit
-                        val isGeneratingThisUnit = aiUnitLessonState is AiOpState.Loading && generatingUnitNo == unit.number
-                        OutlinedButton(
-                            onClick = {
-                                generatingUnitNo = unit.number
-                                selectedUnitNumber = unit.number
-                                selectedLessonNumber = currentSubLevel
-                                activeLessonTitle = "تحدي الذكاء الاصطناعي • ${unit.titleAr}"
-                                aiViewModel.generateUnitLesson(
-                                    language = activeLang,
-                                    dialect = activeDialect,
-                                    cefrLevel = activeLevel,
-                                    unitNumber = unit.number,
-                                    unitTitleAr = unit.titleAr,
-                                    subLevel = currentSubLevel
-                                ) { freshSentences ->
-                                    activeSentenceStudio = freshSentences
-                                }
-                            },
-                            enabled = aiUnitLessonState !is AiOpState.Loading,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("generate_unit_lesson_u${unit.number}")
-                        ) {
-                            if (isGeneratingThisUnit) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(Modifier.size(8.dp))
-                                Text("جاري تجهيز تحدي ذكي جديد...")
-                            } else {
-                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.size(6.dp))
-                                Text("تحدي إضافي بالذكاء الاصطناعي (4 جمل جديدة)")
-                            }
-                        }
-                        if (aiUnitLessonState is AiOpState.Error && generatingUnitNo == unit.number) {
-                            Spacer(Modifier.height(6.dp))
-                            ErrorBannerCard((aiUnitLessonState as AiOpState.Error).message)
-                        }
-                    }
-                }
-            }
         }
     }
 }
