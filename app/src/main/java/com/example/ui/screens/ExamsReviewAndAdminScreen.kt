@@ -652,10 +652,15 @@ fun SmartReviewFsrsScreen(
     onGoToCurriculum: () -> Unit
 ) {
     val now = System.currentTimeMillis()
-    val dueCards = remember(reviewCards, now) {
+    // Only cards that are actually due are reviewed, otherwise early reviews would push
+    // their next dates out too far. "Practice anyway" is an explicit choice.
+    var practiceAnyway by remember { mutableStateOf(false) }
+    val dueCards = remember(reviewCards, now, practiceAnyway) {
         val due = reviewCards.filter { it.nextReviewEpochMs <= now }
-        if (due.isNotEmpty()) due else reviewCards
+        if (due.isNotEmpty() || practiceAnyway) (due.ifEmpty { reviewCards }) else emptyList()
     }
+    val hoursToNextDue = reviewCards.minOfOrNull { it.nextReviewEpochMs }
+        ?.let { ((it - now) / 3_600_000L).coerceAtLeast(1L) }
     var cardRevealed by remember(dueCards.firstOrNull()?.id) { mutableStateOf(false) }
     var cardStartTimeMs by remember(dueCards.firstOrNull()?.id) { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -684,14 +689,26 @@ fun SmartReviewFsrsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("لا توجد جمل محفوظة للمراجعة بعد!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            "احفظ الجمل من الدروس أو القصص أو الفيديوهات لتبدأ خوارزمية FSRS بتثبيتها في ذاكرتك طويلة المدى.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Button(onClick = onGoToCurriculum, shape = RoundedCornerShape(14.dp)) {
-                            Text("استكشاف دروس الجمل الآن")
+                        if (reviewCards.isEmpty()) {
+                            Text("لا توجد جمل محفوظة للمراجعة بعد!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                "احفظ الجمل من الدروس أو القصص أو الفيديوهات لتبدأ خوارزمية FSRS بتثبيتها في ذاكرتك طويلة المدى.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = onGoToCurriculum, shape = RoundedCornerShape(14.dp)) {
+                                Text("استكشاف دروس الجمل الآن")
+                            }
+                        } else {
+                            Text("أحسنت! خلّصت مراجعة اليوم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                "لا توجد بطاقات مستحقة الآن. أقرب مراجعة بعد حوالي ${hoursToNextDue ?: 1} ساعة.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedButton(onClick = { practiceAnyway = true }, shape = RoundedCornerShape(14.dp)) {
+                                Text("راجع على أي حال")
+                            }
                         }
                     }
                 }
