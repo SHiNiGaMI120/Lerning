@@ -55,28 +55,48 @@ class GuidedLearningTest {
         assertEquals("ES:B1:30", answer)
     }
 
-    @Test fun homeGuidesToActualNextActivityAndKeepsAdminVisible() {
+    @Test fun homeShowsLevelsAndOpensTheLevelHub() {
         var destination: LingoDestination? = null
+        var opened: CefrLevel? = null
+        val profile = UserProfile(displayName = "محمد")
         compose.setContent { LingoWorldTheme(darkTheme = false) {
-            HomeDashboardScreen(UserProfile(displayName = "محمد"), emptyList(), emptyList(), emptyList(), emptyList(), true,
-                onSwitchLanguage = {}, onContinueLastLesson = { destination = LingoDestination.LEARNING }, onNavigate = { destination = it })
+            LevelsHomeScreen(
+                profile = profile,
+                lessonProgress = emptyList(),
+                activeLesson = resolveActiveLesson(profile, emptyList()),
+                dueCardsCount = 0,
+                storyCountForLevel = { 20 },
+                openedLevel = opened,
+                onOpenLevel = { opened = it },
+                onContinueLesson = { destination = LingoDestination.LEARNING },
+                onGoToLevelSection = { _, dest -> destination = dest },
+                onNavigate = { destination = it }
+            )
         } }
         screenshot("home")
-        compose.onNodeWithTag("home_next_step_button").performScrollTo().performClick()
+        compose.onNodeWithTag("home_continue_card").performClick()
         assertEquals(LingoDestination.LEARNING, destination)
-        compose.onNodeWithTag("home_dashboard_list").performScrollToNode(hasText("لوحة الإدارة والمحتوى"))
-        compose.onNodeWithText("لوحة الإدارة والمحتوى").performClick()
-        assertEquals(LingoDestination.ADMIN, destination)
-        compose.onNodeWithTag("home_dashboard_list").performScrollToNode(hasTestTag("home_explore_toggle"))
-        compose.onNodeWithTag("home_explore_toggle").performClick()
-        compose.onNodeWithTag("home_dashboard_list").performScrollToNode(hasTestTag("hub_tile_stories"))
-        compose.onNodeWithTag("hub_tile_stories").assertExists()
+        compose.onNodeWithTag("levels_home_list").performScrollToNode(hasTestTag("level_card_A2"))
+        compose.onNodeWithTag("level_card_A2").performClick()
+        assertEquals(CefrLevel.A2, opened)
+        compose.onNodeWithTag("home_placement_card").assertExists()
     }
 
-    @Test fun darkHomeAndNextStepBarRender() {
+    @Test fun darkHomeRenders() {
+        val profile = UserProfile(displayName = "محمد")
         compose.setContent { LingoWorldTheme(darkTheme = true) {
-            HomeDashboardScreen(UserProfile(displayName = "محمد"), emptyList(), emptyList(), emptyList(), emptyList(), false,
-                onSwitchLanguage = {}, onContinueLastLesson = {}, onNavigate = {})
+            LevelsHomeScreen(
+                profile = profile,
+                lessonProgress = emptyList(),
+                activeLesson = resolveActiveLesson(profile, emptyList()),
+                dueCardsCount = 0,
+                storyCountForLevel = { 20 },
+                openedLevel = null,
+                onOpenLevel = {},
+                onContinueLesson = {},
+                onGoToLevelSection = { _, _ -> },
+                onNavigate = {}
+            )
         } }
         screenshot("home-dark")
     }
