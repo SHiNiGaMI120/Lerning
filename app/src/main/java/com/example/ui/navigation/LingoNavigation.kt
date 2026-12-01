@@ -419,6 +419,7 @@ fun LingoNavHost(
     speechEngine: SpeechEngine,
     audioRecorder: AudioClipRecorder,
     onToggleDarkTheme: (Boolean) -> Unit,
+    accountEmail: String?,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -698,6 +699,7 @@ fun LingoNavHost(
         composable(LingoDestination.SETTINGS.route) {
             SettingsScreen(
                 profile = profile,
+                accountEmail = accountEmail,
                 darkThemeEnabled = darkTheme,
                 isAdmin = isAdmin,
                 onToggleDarkTheme = onToggleDarkTheme,
