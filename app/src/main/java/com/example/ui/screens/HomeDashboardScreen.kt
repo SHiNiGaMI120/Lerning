@@ -105,6 +105,7 @@ enum class LingoDestination(val route: String, val labelAr: String) {
     TESTS("tests", "الاختبارات"),
     REVIEW("review", "المراجعة الذكية"),
     GAMES("games", "الألعاب"),
+    LISTENING("listening", "الاستماع"),
     PROGRESS("progress", "أنا"),
     SETTINGS("settings", "الإعدادات"),
     ADMIN("admin", "لوحة الإدارة")
