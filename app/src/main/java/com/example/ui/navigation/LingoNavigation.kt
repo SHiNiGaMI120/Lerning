@@ -95,6 +95,7 @@ import com.example.ui.screens.WordGamesScreen
 import com.example.ui.screens.LingoDestination
 import com.example.ui.screens.ProgressGamificationScreen
 import com.example.ui.screens.PronunciationLabScreen
+import com.example.ui.screens.QuickTrainingScreen
 import com.example.ui.screens.RealVideosScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SmartReviewFsrsScreen
@@ -152,7 +153,8 @@ fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
     LingoDestination.TESTS,
     LingoDestination.REVIEW,
     LingoDestination.GAMES,
-    LingoDestination.LISTENING -> PrimaryNavTab.HOME
+    LingoDestination.LISTENING,
+    LingoDestination.TRAINING -> PrimaryNavTab.HOME
 
     LingoDestination.LEARNING -> PrimaryNavTab.PATH
 
@@ -458,6 +460,14 @@ fun LingoNavHost(
                 level = profile.currentLevelEnum(),
                 dialectCode = profile.currentDialectCode(),
                 speechEngine = speechEngine
+            )
+        }
+
+        composable(LingoDestination.TRAINING.route) {
+            QuickTrainingScreen(
+                language = profile.currentLanguageEnum(),
+                level = profile.currentLevelEnum(),
+                onGoToExams = { navController.navigateToDestination(LingoDestination.TESTS) }
             )
         }
 

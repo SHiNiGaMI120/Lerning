@@ -210,7 +210,7 @@ private fun LevelHub(
         }
         item { HubRow("القصص", if (storyCount > 0) "$storyCount قصة" else "قريبًا", Icons.Filled.AutoStories, storyCount > 0, "hub_stories") { onGo(LingoDestination.STORIES) } }
         item { HubRow("الدروس", if (lessonsDone > 0) "خلّصت $lessonsDone درس" else "المسار بالترتيب", Icons.Filled.Map, true, "hub_lessons") { onGo(LingoDestination.LEARNING) } }
-        item { HubRow("التدريب", "كويز واختبارات", Icons.Filled.FactCheck, true, "hub_practice") { onGo(LingoDestination.TESTS) } }
+        item { HubRow("التدريب", "كويز سريع ١٠ أسئلة", Icons.Filled.FactCheck, true, "hub_practice") { onGo(LingoDestination.TRAINING) } }
         item { HubRow("الألعاب", "وصّل وركّب الكلمات", Icons.Filled.SportsEsports, true, "hub_games") { onGo(LingoDestination.GAMES) } }
         item { HubRow("الاستماع", "حوارات وأسئلة فهم", Icons.Filled.Headphones, true, "hub_listening") { onGo(LingoDestination.LISTENING) } }
         item { HubRow("كلماتي", if (dueCardsCount > 0) "$dueCardsCount للمراجعة" else "راجع اللي حفظته", Icons.Filled.Replay, true, "hub_words") { onGo(LingoDestination.REVIEW) } }
