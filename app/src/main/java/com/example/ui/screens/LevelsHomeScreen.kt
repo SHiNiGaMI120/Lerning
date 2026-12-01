@@ -136,6 +136,24 @@ fun LevelsHomeScreen(
             }
         }
         item {
+            Card(
+                onClick = { onNavigate(LingoDestination.PLACEMENT) },
+                modifier = Modifier.fillMaxWidth().testTag("home_placement_card"),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.FactCheck, null, tint = MaterialTheme.colorScheme.secondary)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("مش عارف مستواك؟", fontWeight = FontWeight.ExtraBold)
+                        Text("اختبار ٢٥ سؤال في دقيقتين ويقولك تبدأ منين", style = MaterialTheme.typography.labelMedium)
+                    }
+                    Icon(Icons.Filled.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
             Text("اختار مستواك", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 6.dp))
         }

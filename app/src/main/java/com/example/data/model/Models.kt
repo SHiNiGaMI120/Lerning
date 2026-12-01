@@ -257,6 +257,16 @@ data class InteractiveStory(
     val correctOptionIndex: Int
 )
 
+/** One placement-test question, tagged with the level it tests. */
+data class PlacementQuestion(
+    val level: CefrLevel,
+    val promptAr: String,
+    val sentence: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val explanationAr: String
+)
+
 /** One sentence of a reading story, with its Arabic translation. */
 data class StoryLine(
     val target: String,
