@@ -70,7 +70,6 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
-import com.google.firebase.auth.FirebaseNetworkException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
@@ -97,7 +96,7 @@ private fun resolveDefaultWebClientId(context: Context): String? {
 fun authErrorMessage(error: Exception): String {
     val raw = error.message.orEmpty()
     return when {
-        error is FirebaseNetworkException || raw.contains("network", true) ->
+        error.javaClass.simpleName.contains("Network") || raw.contains("network", true) ->
             "مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني."
         raw.contains("TOO_MANY_ATTEMPTS", true) || raw.contains("too many", true) ->
             "محاولات كتير في وقت قصير. استنى دقيقة وجرب تاني."
