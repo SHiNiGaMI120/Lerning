@@ -50,6 +50,46 @@ market|سوق
 money|فلوس
 phone|تليفون
 door|باب
+tea|شاي
+milk|لبن
+egg|بيضة
+rice|رز
+chair|كرسي
+table|ترابيزة
+door|باب
+window|شباك
+street|شارع
+shop|محل
+money|فلوس
+work|شغل
+read|يقرا
+write|يكتب
+listen|يسمع
+speak|يتكلم
+walk|يمشي
+buy|يشتري
+help|يساعد
+wait|يستنى
+new|جديد
+old|قديم
+easy|سهل
+difficult|صعب
+fast|سريع
+slow|بطيء
+clean|نضيف
+dirty|وسخ
+sun|شمس
+rain|مطر
+family|عيلة
+child|طفل
+teacher|مدرس
+doctor|دكتور
+phone|موبايل
+city|مدينة
+village|قرية
+train|قطر
+plane|طيارة
+key|مفتاح
 """,
         CefrLevel.A2 to """
 buy|يشتري
@@ -92,6 +132,46 @@ clean|نضيف
 dirty|وسخ
 noisy|دوشة
 quiet|هادي
+airport|مطار
+ticket|تذكرة
+luggage|شنط السفر
+passport|باسبور
+hotel|فندق
+booking|حجز
+delay|تأخير
+arrive|يوصل
+depart|يغادر
+crowded|زحمة
+expensive|غالي
+cheap|رخيص
+discount|خصم
+customer|زبون
+manager|مدير
+interview|مقابلة
+salary|مرتب
+deadline|ميعاد نهائي
+report|تقرير
+meeting|اجتماع
+healthy|صحي
+tired|تعبان
+excited|متحمس
+worried|قلقان
+borrow|يستلف
+lend|يسلف
+save|يحوش
+spend|يصرف
+repair|يصلح
+choose|يختار
+compare|يقارن
+explain|يشرح
+describe|يوصف
+agree|يوافق
+refuse|يرفض
+suggest|يقترح
+prepare|يحضر
+invite|يعزم
+apologise|يعتذر
+celebrate|يحتفل
 """,
         CefrLevel.B1 to """
 achieve|يحقق
@@ -134,6 +214,46 @@ nervous|متوتر
 patient|صبور
 risk|مخاطرة
 support|يدعم
+achieve|يحقق
+afford|يقدر يدفع
+apply|يتقدم
+argue|يجادل
+assume|يفترض
+avoid|يتجنب
+benefit|فايدة
+challenge|تحدي
+confident|واثق
+consider|يفكر في
+convince|يقنع
+decide|يقرر
+encourage|يشجع
+environment|بيئة
+experience|خبرة
+improve|يحسّن
+increase|يزيد
+influence|يأثر في
+manage|يدير
+opportunity|فرصة
+organise|ينظم
+participate|يشارك
+patient|صبور
+polite|مؤدب
+practice|يتدرب
+prefer|يفضل
+prevent|يمنع
+progress|تقدم
+realise|يدرك
+recommend|ينصح بـ
+reduce|يقلل
+reliable|موثوق
+responsible|مسؤول
+solution|حل
+success|نجاح
+support|يدعم
+tradition|تقليد
+valuable|قيم
+volunteer|متطوع
+workshop|ورشة
 """,
         CefrLevel.B2 to """
 adapt|يتأقلم
@@ -176,6 +296,46 @@ whereas|بينما
 reveal|يكشف
 overcome|يتغلب على
 priority|أولوية
+accurate|دقيق
+adapt|يتكيف
+adequate|كافي
+advocate|يدافع عن
+allocate|يخصص
+anticipate|يتوقع
+approach|منهج
+assess|يقيّم
+capacity|سعة
+consistent|متسق
+contribute|يساهم
+crucial|حاسم
+decline|ينخفض
+demonstrate|يوضح
+distinguish|يفرق
+emphasise|يشدد على
+establish|يؤسس
+evaluate|يقيّم
+flexible|مرن
+implement|ينفذ
+maintain|يحافظ على
+negotiate|يتفاوض
+objective|هدف
+obtain|يحصل على
+perspective|منظور
+potential|احتمال
+principle|مبدأ
+recover|يتعافى
+relevant|ذو صلة
+restrict|يقيد
+strategy|استراتيجية
+sufficient|كافي
+tend|يميل
+transform|يحول
+transparent|شفاف
+undermine|يقوض
+utilise|يستخدم
+valid|صحيح
+verify|يتحقق
+welfare|رفاهية
 """,
         CefrLevel.C1 to """
 ambiguous|ملتبس
@@ -218,6 +378,46 @@ resilient|مرن
 skeptical|متشكك
 thrive|يزدهر
 volatile|متقلب
+adhere|يلتزم بـ
+aesthetic|جمالي
+albeit|وإن كان
+compelling|مقنع
+concede|يعترف بـ
+constitute|يشكل
+contradict|يناقض
+conventional|تقليدي
+cumulative|تراكمي
+deem|يعتبر
+deliberate|متعمد
+depict|يصوّر
+derive|يستمد
+discrepancy|تناقض
+elicit|يستخلص
+empirical|تجريبي
+explicit|صريح
+exploit|يستغل
+formulate|يصوغ
+implicit|ضمني
+integrate|يدمج
+intrinsic|جوهري
+legitimate|مشروع
+manifest|يتجلى
+nonetheless|مع ذلك
+paradox|مفارقة
+preliminary|مبدئي
+presume|يفترض
+prohibit|يحظر
+prominent|بارز
+radical|جذري
+refine|يصقل
+speculate|يتكهن
+subsequent|لاحق
+susceptible|عرضة
+tentative|متحفظ
+underlying|كامن
+uphold|يدعم
+whereby|بموجبه
+ascribe|ينسب
 """
     )
 
