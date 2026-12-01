@@ -41,7 +41,7 @@ fun LearningNextStepBar(destination: LingoDestination, onNavigate: (LingoDestina
         LingoDestination.LEARNING -> LingoDestination.PRONUNCIATION
         LingoDestination.PRONUNCIATION -> LingoDestination.AI_TUTOR
         LingoDestination.AI_TUTOR -> LingoDestination.REVIEW
-        LingoDestination.REVIEW, LingoDestination.STORIES, LingoDestination.VIDEOS, LingoDestination.SKILLS -> LingoDestination.HOME
+        LingoDestination.REVIEW, LingoDestination.STORIES, LingoDestination.VIDEOS -> LingoDestination.HOME
         else -> return
     }
     Surface(tonalElevation = 3.dp, shadowElevation = 2.dp) {

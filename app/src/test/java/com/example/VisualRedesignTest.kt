@@ -43,8 +43,19 @@ class VisualRedesignTest {
             Scaffold(topBar = { LingoTopBar(LingoDestination.HOME, {}, {}) },
                 bottomBar = { LingoBottomNavigationBar(LingoDestination.HOME, {}) }) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding)) {
-                    HomeDashboardScreen(UserProfile(displayName = "محمد"), emptyList(), emptyList(), emptyList(), emptyList(), true,
-                        onSwitchLanguage = {}, onContinueLastLesson = {}, onNavigate = {})
+                    val profile = UserProfile(displayName = "محمد")
+                    LevelsHomeScreen(
+                        profile = profile,
+                        lessonProgress = emptyList(),
+                        activeLesson = resolveActiveLesson(profile, emptyList()),
+                        dueCardsCount = 0,
+                        storyCountForLevel = { 20 },
+                        openedLevel = null,
+                        onOpenLevel = {},
+                        onContinueLesson = {},
+                        onGoToLevelSection = { _, _ -> },
+                        onNavigate = {}
+                    )
                 }
             }
         }

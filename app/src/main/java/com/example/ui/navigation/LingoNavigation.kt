@@ -152,7 +152,6 @@ fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
     LingoDestination.AI_TUTOR,
     LingoDestination.VIDEOS,
     LingoDestination.PRONUNCIATION,
-    LingoDestination.SKILLS,
     LingoDestination.TESTS,
     LingoDestination.REVIEW,
     LingoDestination.GAMES,
@@ -670,15 +669,6 @@ fun LingoNavHost(
                     onSetPronunciationTarget(sentence)
                     navController.navigateToDestination(LingoDestination.PRONUNCIATION)
                 }
-            )
-        }
-
-        composable(LingoDestination.SKILLS.route) {
-            FourSkillsHubScreen(
-                profile = profile,
-                aiViewModel = aiViewModel,
-                speechEngine = speechEngine,
-                onNavigate = { navController.navigateToDestination(it) }
             )
         }
 
