@@ -146,6 +146,21 @@ fun LessonGameView(
     var voiceBonusClaimed by remember(currentIndex) { mutableStateOf(false) }
     var selectedQuizAnswer by remember(currentIndex) { mutableStateOf<Int?>(null) }
 
+    val feedbackView = androidx.compose.ui.platform.LocalView.current
+    var reaction by remember { mutableStateOf<com.example.ui.components.LumoReaction?>(null) }
+    val react: (Boolean) -> Unit = { ok ->
+        com.example.ui.components.LingoFeedback.answer(feedbackView, ok)
+        val praise = listOf("برافو!", "ممتاز!", "كملها كده!", "جامد!")
+        val retry = listOf("قربت!", "مش مشكلة", "جرب تاني", "هتفتكرها")
+        val tick = (reaction?.tick ?: 0) + 1
+        reaction = com.example.ui.components.LumoReaction(
+            if (ok) com.example.ui.components.LumoMood.CHEER else com.example.ui.components.LumoMood.SAD,
+            tick, if (ok) praise[tick % praise.size] else retry[tick % retry.size]
+        )
+    }
+    LaunchedEffect(reaction?.tick) {
+        if (reaction != null) { kotlinx.coroutines.delay(1500); reaction = null }
+    }
     val item = sentences[currentIndex]
 
     // Word builder tokens for Round 1
@@ -210,6 +225,7 @@ fun LessonGameView(
         label = "lesson_game_progress"
     )
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("lesson_game_list"),
         contentPadding = PaddingValues(16.dp),
@@ -836,7 +852,7 @@ fun LessonGameView(
                                                 totalChallengesAttempted++
                                                 if (chosenNorm == expectedNorm) {
                                                     builderCheckState = BuilderCheckState.CORRECT
-                                                    correctChallenges++
+                                                    correctChallenges++; react(true)
                                                     combo++
                                                     if (combo > maxCombo) maxCombo = combo
                                                     sessionXp += 15 + if (combo >= 2) 5 else 0
@@ -844,7 +860,7 @@ fun LessonGameView(
                                                 } else {
                                                     builderCheckState = BuilderCheckState.WRONG
                                                     hearts = (hearts - 1).coerceAtLeast(0)
-                                                    combo = 0
+                                                    combo = 0; react(false)
                                                 }
                                             },
                                             enabled = selectedTileIds.size == targetTiles.size,
@@ -928,13 +944,13 @@ fun LessonGameView(
                                             selectedQuizAnswer = idx
                                             totalChallengesAttempted++
                                             if (idx == item.correctOptionIndex) {
-                                                correctChallenges++
+                                                correctChallenges++; react(true)
                                                 combo++
                                                 if (combo > maxCombo) maxCombo = combo
                                                 sessionXp += 15 + if (combo >= 2) 5 else 0
                                             } else {
                                                 hearts = (hearts - 1).coerceAtLeast(0)
-                                                combo = 0
+                                                combo = 0; react(false)
                                             }
                                         }
                                         .testTag("quiz_option_$idx")
@@ -1103,6 +1119,16 @@ fun LessonGameView(
             }
         }
     }
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = reaction != null,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 84.dp),
+            enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
+            exit = androidx.compose.animation.fadeOut()
+        ) {
+            reaction?.let { com.example.ui.components.LumoReactionBubble(it) }
+        }
+    }
 }
 
 @Composable
@@ -1148,12 +1174,15 @@ private fun LessonVictoryCard(
     maxCombo: Int,
     onClaimReward: () -> Unit
 ) {
+    val winView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(Unit) { com.example.ui.components.LingoFeedback.win(winView) }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
+        com.example.ui.components.ConfettiBurst(Modifier.fillMaxSize())
         ElevatedCard(
             shape = RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth()

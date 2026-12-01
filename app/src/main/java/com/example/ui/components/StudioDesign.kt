@@ -33,22 +33,40 @@ val LingoInk = Color(0xFF173B22)
 
 /** Original vector companion. No remote images or loading are needed. */
 @Composable
-fun LumoCompanion(modifier: Modifier = Modifier) {
+fun LumoCompanion(modifier: Modifier = Modifier, mood: LumoMood = LumoMood.HAPPY) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         drawCircle(Color.White.copy(alpha = .07f), w * .49f, Offset(w * .5f, h * .48f))
         drawCircle(Color.White.copy(alpha = .13f), w * .39f, Offset(w * .5f, h * .48f), style = Stroke(w * .012f))
-        drawOval(Color(0xFF1E1A70).copy(alpha = .22f), Offset(w * .2f, h * .83f), Size(w * .62f, h * .09f))
+        drawOval(Color(0xFF0C3A0C).copy(alpha = .22f), Offset(w * .2f, h * .83f), Size(w * .62f, h * .09f))
         drawLine(LingoPeach, Offset(w * .51f, h * .17f), Offset(w * .51f, h * .28f), w * .035f, StrokeCap.Round)
         drawCircle(LingoPeach, w * .055f, Offset(w * .51f, h * .14f))
-        drawRoundRect(Color(0xFFDADDFE), Offset(w * .17f, h * .34f), Size(w * .69f, h * .48f), CornerRadius(w * .19f))
+        drawRoundRect(Color(0xFFCDEFB8), Offset(w * .17f, h * .34f), Size(w * .69f, h * .48f), CornerRadius(w * .19f))
         drawRoundRect(Color.White, Offset(w * .14f, h * .29f), Size(w * .69f, h * .48f), CornerRadius(w * .19f))
         drawRoundRect(LingoInk, Offset(w * .24f, h * .4f), Size(w * .49f, h * .24f), CornerRadius(w * .1f))
-        drawRoundRect(LingoMint, Offset(w * .33f, h * .47f), Size(w * .055f, h * .08f), CornerRadius(w * .025f))
-        drawRoundRect(LingoMint, Offset(w * .59f, h * .47f), Size(w * .055f, h * .08f), CornerRadius(w * .025f))
-        val smile = Path().apply { moveTo(w * .43f, h * .55f); quadraticTo(w * .49f, h * .61f, w * .55f, h * .55f) }
-        drawPath(smile, Color.White, style = Stroke(w * .016f, cap = StrokeCap.Round))
+        when (mood) {
+            LumoMood.HAPPY -> {
+                drawRoundRect(LingoMint, Offset(w * .33f, h * .47f), Size(w * .055f, h * .08f), CornerRadius(w * .025f))
+                drawRoundRect(LingoMint, Offset(w * .59f, h * .47f), Size(w * .055f, h * .08f), CornerRadius(w * .025f))
+                val smile = Path().apply { moveTo(w * .43f, h * .55f); quadraticTo(w * .49f, h * .61f, w * .55f, h * .55f) }
+                drawPath(smile, Color.White, style = Stroke(w * .016f, cap = StrokeCap.Round))
+            }
+            LumoMood.CHEER -> {
+                val eyeL = Path().apply { moveTo(w * .31f, h * .54f); quadraticTo(w * .36f, h * .44f, w * .41f, h * .54f) }
+                val eyeR = Path().apply { moveTo(w * .57f, h * .54f); quadraticTo(w * .62f, h * .44f, w * .67f, h * .54f) }
+                drawPath(eyeL, LingoMint, style = Stroke(w * .022f, cap = StrokeCap.Round))
+                drawPath(eyeR, LingoMint, style = Stroke(w * .022f, cap = StrokeCap.Round))
+                val mouth = Path().apply { moveTo(w * .42f, h * .56f); quadraticTo(w * .49f, h * .68f, w * .56f, h * .56f); close() }
+                drawPath(mouth, Color.White)
+            }
+            LumoMood.SAD -> {
+                drawCircle(LingoMint, w * .03f, Offset(w * .36f, h * .52f))
+                drawCircle(LingoMint, w * .03f, Offset(w * .62f, h * .52f))
+                val frown = Path().apply { moveTo(w * .43f, h * .6f); quadraticTo(w * .49f, h * .54f, w * .55f, h * .6f) }
+                drawPath(frown, Color.White, style = Stroke(w * .016f, cap = StrokeCap.Round))
+            }
+        }
         drawRoundRect(LingoPeach, Offset(w * .07f, h * .43f), Size(w * .1f, h * .19f), CornerRadius(w * .045f))
         drawRoundRect(LingoPeach, Offset(w * .8f, h * .43f), Size(w * .1f, h * .19f), CornerRadius(w * .045f))
         drawCircle(Color.White.copy(alpha = .8f), w * .024f, Offset(w * .08f, h * .21f))
