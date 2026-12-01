@@ -212,7 +212,7 @@ private fun LevelHub(
         item { HubRow("الدروس", if (lessonsDone > 0) "خلّصت $lessonsDone درس" else "المسار بالترتيب", Icons.Filled.Map, true, "hub_lessons") { onGo(LingoDestination.LEARNING) } }
         item { HubRow("التدريب", "كويز واختبارات", Icons.Filled.FactCheck, true, "hub_practice") { onGo(LingoDestination.TESTS) } }
         item { HubRow("الألعاب", "وصّل وركّب الكلمات", Icons.Filled.SportsEsports, true, "hub_games") { onGo(LingoDestination.GAMES) } }
-        item { HubRow("الاستماع", "قريبًا", Icons.Filled.Headphones, false, "hub_listening") {} }
+        item { HubRow("الاستماع", "حوارات وأسئلة فهم", Icons.Filled.Headphones, true, "hub_listening") { onGo(LingoDestination.LISTENING) } }
         item { HubRow("كلماتي", if (dueCardsCount > 0) "$dueCardsCount للمراجعة" else "راجع اللي حفظته", Icons.Filled.Replay, true, "hub_words") { onGo(LingoDestination.REVIEW) } }
         item { HubRow("النطق", "سجّل صوتك", Icons.Filled.EmojiEvents, true, "hub_pronunciation") { onGo(LingoDestination.PRONUNCIATION) } }
     }
