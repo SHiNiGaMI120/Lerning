@@ -82,7 +82,11 @@ import com.example.ui.screens.AiTutorScreen
 import com.example.ui.screens.CurriculumAndSentenceScreen
 import com.example.ui.screens.FourSkillsHubScreen
 import com.example.ui.screens.HardCefrExamsScreen
-import com.example.ui.screens.HomeOverviewScreen
+import com.example.ui.screens.LevelsHomeScreen
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.data.model.CefrLevel
 import com.example.ui.screens.resolveActiveLesson
 import com.example.data.curriculum.StoriesVideosCatalog
 import com.example.ui.screens.InteractiveStoriesScreen
@@ -423,12 +427,20 @@ fun LingoNavHost(
         composable(LingoDestination.HOME.route) {
             val homeLang = profile.currentLanguageEnum()
             val nowMs = System.currentTimeMillis()
-            HomeOverviewScreen(
+            var openedCode by rememberSaveable { mutableStateOf<String?>(null) }
+            LevelsHomeScreen(
                 profile = profile,
+                lessonProgress = lessonProgress,
                 activeLesson = resolveActiveLesson(profile, lessonProgress),
                 dueCardsCount = reviewCards.count { it.language == homeLang.code && it.nextReviewEpochMs <= nowMs },
-                storyCount = StoriesVideosCatalog.stories.count { it.language == homeLang },
+                storyCountForLevel = { lvl -> StoriesVideosCatalog.stories.count { it.language == homeLang && it.cefrLevel == lvl } },
+                openedLevel = openedCode?.let { CefrLevel.fromCode(it) },
+                onOpenLevel = { openedCode = it?.code },
                 onContinueLesson = onContinueLastLesson,
+                onGoToLevelSection = { lvl, dest ->
+                    if (lvl != profile.currentLevelEnum()) lingoViewModel.selectLevel(homeLang, lvl)
+                    navController.navigateToDestination(dest)
+                },
                 onNavigate = { navController.navigateToDestination(it) }
             )
         }
