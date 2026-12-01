@@ -142,7 +142,8 @@ private fun LingoWorldAppRoot(
         key(user.uid) {
             AuthenticatedLingoShell(
                 currentUserId = user.uid,
-                initialDisplayName = user.displayName ?: "متعلم LingoWorld",
+                initialDisplayName = user.displayName ?: user.email?.substringBefore("@") ?: "متعلم LingoWorld",
+                accountEmail = user.email,
                 darkTheme = darkTheme,
                 onToggleDarkTheme = onToggleDarkTheme
             )
@@ -199,6 +200,7 @@ private fun MissingFirebaseConfigScreen() {
 private fun AuthenticatedLingoShell(
     currentUserId: String,
     initialDisplayName: String,
+    accountEmail: String?,
     darkTheme: Boolean,
     onToggleDarkTheme: (Boolean) -> Unit
 ) {
@@ -408,6 +410,7 @@ private fun AuthenticatedLingoShell(
                                 speechEngine = speechEngine,
                                 audioRecorder = audioRecorder,
                                 onToggleDarkTheme = onToggleDarkTheme,
+                                accountEmail = accountEmail,
                                 onSignOut = { performSignOut(credentialManager, scope) },
                                 modifier = Modifier.fillMaxSize()
                             )

@@ -777,6 +777,7 @@ fun SmartReviewFsrsScreen(
 @Composable
 fun SettingsScreen(
     profile: UserProfile,
+    accountEmail: String?,
     darkThemeEnabled: Boolean,
     isAdmin: Boolean,
     onToggleDarkTheme: (Boolean) -> Unit,
@@ -872,6 +873,24 @@ fun SettingsScreen(
         }
 
         item {
+            Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("الحساب", fontWeight = FontWeight.Bold)
+                    Text(
+                        accountEmail ?: "حساب جوجل",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "مستواك وكلماتك والقصص اللي خلصتها متحفظة على الحساب ده في السحابة.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        item {
             OutlinedButton(
                 onClick = onSignOut,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -880,7 +899,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Filled.Logout, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
-                Text("تسجيل الخروج من حساب Google")
+                Text("تسجيل الخروج من الحساب")
             }
         }
     }
