@@ -6,6 +6,9 @@
     <string name="nav_home">الرئيسية</string>
     <string name="nav_learning">تعلمي</string>
     <string name="nav_progress">التقدم</string>
+    <string name="nav_path">المسار</string>
+    <string name="nav_tutor_short">المدرس</string>
+    <string name="nav_me">أنا</string>
     <string name="nav_tutor">المدرس الذكي</string>
     <string name="nav_practice">التدريب</string>
     <string name="nav_more">المزيد</string>
