@@ -22,9 +22,11 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Person
@@ -80,7 +82,9 @@ import com.example.ui.screens.AiTutorScreen
 import com.example.ui.screens.CurriculumAndSentenceScreen
 import com.example.ui.screens.FourSkillsHubScreen
 import com.example.ui.screens.HardCefrExamsScreen
-import com.example.ui.screens.HomeDashboardScreen
+import com.example.ui.screens.HomeOverviewScreen
+import com.example.ui.screens.resolveActiveLesson
+import com.example.data.curriculum.StoriesVideosCatalog
 import com.example.ui.screens.InteractiveStoriesScreen
 import com.example.ui.screens.LingoDestination
 import com.example.ui.screens.ProgressGamificationScreen
@@ -103,6 +107,13 @@ enum class PrimaryNavTab(
     val unselectedIcon: ImageVector,
     val testTag: String
 ) {
+    HOME(
+        destination = LingoDestination.HOME,
+        labelRes = R.string.nav_home,
+        selectedIcon = Icons.Filled.Home,
+        unselectedIcon = Icons.Outlined.Home,
+        testTag = "nav_tab_home"
+    ),
     PATH(
         destination = LingoDestination.LEARNING,
         labelRes = R.string.nav_path,
@@ -110,19 +121,12 @@ enum class PrimaryNavTab(
         unselectedIcon = Icons.Outlined.Map,
         testTag = "nav_tab_learning"
     ),
-    PRACTICE(
-        destination = LingoDestination.HOME,
-        labelRes = R.string.nav_practice,
-        selectedIcon = Icons.Filled.FitnessCenter,
-        unselectedIcon = Icons.Outlined.FitnessCenter,
-        testTag = "nav_tab_home"
-    ),
-    TUTOR(
-        destination = LingoDestination.AI_TUTOR,
-        labelRes = R.string.nav_tutor_short,
-        selectedIcon = Icons.Filled.AutoAwesome,
-        unselectedIcon = Icons.Outlined.AutoAwesome,
-        testTag = "nav_tab_tutor"
+    STORIES(
+        destination = LingoDestination.STORIES,
+        labelRes = R.string.nav_stories,
+        selectedIcon = Icons.Filled.AutoStories,
+        unselectedIcon = Icons.Outlined.AutoStories,
+        testTag = "nav_tab_stories"
     ),
     PROFILE(
         destination = LingoDestination.PROGRESS,
@@ -134,17 +138,17 @@ enum class PrimaryNavTab(
 }
 
 fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
-    LingoDestination.LEARNING -> PrimaryNavTab.PATH
-
     LingoDestination.HOME,
-    LingoDestination.STORIES,
+    LingoDestination.AI_TUTOR,
     LingoDestination.VIDEOS,
     LingoDestination.PRONUNCIATION,
     LingoDestination.SKILLS,
     LingoDestination.TESTS,
-    LingoDestination.REVIEW -> PrimaryNavTab.PRACTICE
+    LingoDestination.REVIEW -> PrimaryNavTab.HOME
 
-    LingoDestination.AI_TUTOR -> PrimaryNavTab.TUTOR
+    LingoDestination.LEARNING -> PrimaryNavTab.PATH
+
+    LingoDestination.STORIES -> PrimaryNavTab.STORIES
 
     LingoDestination.PROGRESS,
     LingoDestination.SETTINGS,
@@ -154,7 +158,7 @@ fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
 fun LingoDestination.isTopLevelTab(): Boolean =
     this == LingoDestination.HOME ||
         this == LingoDestination.LEARNING ||
-        this == LingoDestination.AI_TUTOR ||
+        this == LingoDestination.STORIES ||
         this == LingoDestination.PROGRESS
 
 fun routeToDestination(route: String?): LingoDestination =
@@ -411,22 +415,20 @@ fun LingoNavHost(
     Column(modifier = modifier) {
     NavHost(
         navController = navController,
-        startDestination = LingoDestination.LEARNING.route,
+        startDestination = LingoDestination.HOME.route,
         modifier = Modifier.weight(1f).fillMaxSize(),
         enterTransition = { fadeIn(animationSpec = tween(200)) },
         exitTransition = { fadeOut(animationSpec = tween(160)) }
     ) {
         composable(LingoDestination.HOME.route) {
-            HomeDashboardScreen(
+            val homeLang = profile.currentLanguageEnum()
+            val nowMs = System.currentTimeMillis()
+            HomeOverviewScreen(
                 profile = profile,
-                reviewCards = reviewCards,
-                lessonProgress = lessonProgress,
-                examAttempts = examAttempts,
-                pronunciationLogs = pronunciationLogs,
-                isAdmin = isAdmin,
-                tutorMessages = tutorMessages,
-                onSwitchLanguage = lingoViewModel::switchLanguage,
-                onContinueLastLesson = onContinueLastLesson,
+                activeLesson = resolveActiveLesson(profile, lessonProgress),
+                dueCardsCount = reviewCards.count { it.language == homeLang.code && it.nextReviewEpochMs <= nowMs },
+                storyCount = StoriesVideosCatalog.stories.count { it.language == homeLang },
+                onContinueLesson = onContinueLastLesson,
                 onNavigate = { navController.navigateToDestination(it) }
             )
         }
