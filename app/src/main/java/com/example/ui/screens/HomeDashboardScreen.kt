@@ -124,7 +124,7 @@ data class ActiveLessonResume(
     val hasPriorProgress: Boolean
 )
 
-private fun resolveActiveLesson(
+internal fun resolveActiveLesson(
     profile: UserProfile,
     lessonProgress: List<LessonProgress>
 ): ActiveLessonResume {

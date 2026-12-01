@@ -276,6 +276,18 @@ private fun AuthenticatedLingoShell(
     val setupPrefs = remember(context) { context.getSharedPreferences("learning_setup", android.content.Context.MODE_PRIVATE) }
     var setupDone by remember(currentUserId) { mutableStateOf(setupPrefs.getBoolean(currentUserId, false)) }
     var setupSaving by remember { mutableStateOf(false) }
+    // After first-run setup, jump straight into the first lesson once the new level is in the profile.
+    var autoStartTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(autoStartTarget, setupDone, profile.activeLanguage, profile.currentLevelEnum().code) {
+        val target = autoStartTarget
+        if (target != null && setupDone &&
+            profile.activeLanguage == target.first && profile.currentLevelEnum().code == target.second
+        ) {
+            autoStartTarget = null
+            resumeLessonRequest = com.example.ui.screens.resolveActiveLesson(profile, lessonProgress)
+            navController.navigateToTopLevel(LingoDestination.LEARNING)
+        }
+    }
     var setupError by remember { mutableStateOf<String?>(null) }
     if (!setupDone && profileState is DataState.Success && (profileState as DataState.Success).data != null) {
         OnboardingScreen(
@@ -289,6 +301,7 @@ private fun AuthenticatedLingoShell(
                     lingoViewModel.configureLearning(language, level, minutes)
                         .onSuccess {
                             setupPrefs.edit().putBoolean(currentUserId, true).apply()
+                            autoStartTarget = language.code to level.code
                             setupDone = true
                         }
                         .onFailure { setupError = "تعذر حفظ اختياراتك. اتأكد من الإنترنت وجرب تاني." }
