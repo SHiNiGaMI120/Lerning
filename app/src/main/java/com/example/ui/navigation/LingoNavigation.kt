@@ -90,6 +90,7 @@ import com.example.data.model.CefrLevel
 import com.example.ui.screens.resolveActiveLesson
 import com.example.data.curriculum.StoriesVideosCatalog
 import com.example.ui.screens.InteractiveStoriesScreen
+import com.example.ui.screens.WordGamesScreen
 import com.example.ui.screens.LingoDestination
 import com.example.ui.screens.ProgressGamificationScreen
 import com.example.ui.screens.PronunciationLabScreen
@@ -148,7 +149,8 @@ fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
     LingoDestination.PRONUNCIATION,
     LingoDestination.SKILLS,
     LingoDestination.TESTS,
-    LingoDestination.REVIEW -> PrimaryNavTab.HOME
+    LingoDestination.REVIEW,
+    LingoDestination.GAMES -> PrimaryNavTab.HOME
 
     LingoDestination.LEARNING -> PrimaryNavTab.PATH
 
@@ -443,6 +445,10 @@ fun LingoNavHost(
                 },
                 onNavigate = { navController.navigateToDestination(it) }
             )
+        }
+
+        composable(LingoDestination.GAMES.route) {
+            WordGamesScreen(level = profile.currentLevelEnum())
         }
 
         composable(LingoDestination.LEARNING.route) {
