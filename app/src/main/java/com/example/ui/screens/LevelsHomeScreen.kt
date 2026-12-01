@@ -208,7 +208,7 @@ private fun LevelHub(
                 Text(level.summaryAr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        item { HubRow("القصص", if (storyCount > 0) "$storyCount قصة" else "قريبًا", Icons.Filled.AutoStories, storyCount > 0, "hub_stories") { onGo(LingoDestination.STORIES) } }
+        item { HubRow("القصص", if (storyCount > 0) "$storyCount قصة · دوس على أي كلمة" else "قصص قصيرة للقراءة", Icons.Filled.AutoStories, true, "hub_stories") { onGo(LingoDestination.READING) } }
         item { HubRow("الدروس", if (lessonsDone > 0) "خلّصت $lessonsDone درس" else "المسار بالترتيب", Icons.Filled.Map, true, "hub_lessons") { onGo(LingoDestination.LEARNING) } }
         item { HubRow("التدريب", "كويز سريع ١٠ أسئلة", Icons.Filled.FactCheck, true, "hub_practice") { onGo(LingoDestination.TRAINING) } }
         item { HubRow("الألعاب", "وصّل وركّب الكلمات", Icons.Filled.SportsEsports, true, "hub_games") { onGo(LingoDestination.GAMES) } }

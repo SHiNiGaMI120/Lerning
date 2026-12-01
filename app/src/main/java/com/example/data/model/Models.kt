@@ -257,6 +257,27 @@ data class InteractiveStory(
     val correctOptionIndex: Int
 )
 
+/** One sentence of a reading story, with its Arabic translation. */
+data class StoryLine(
+    val target: String,
+    val arabic: String
+)
+
+/** A short reading story a learner can read word by word, tap any word for its meaning, and answer a question. */
+data class ReadingStory(
+    val id: String,
+    val language: TargetLanguage,
+    val cefrLevel: CefrLevel,
+    val genreAr: String,
+    val titleAr: String,
+    val titleTarget: String,
+    val lines: List<StoryLine>,
+    val glossary: Map<String, String>,
+    val questionAr: String,
+    val optionsAr: List<String>,
+    val correctOptionIndex: Int
+)
+
 data class TimedSubtitleLine(
     val startSeconds: Int,
     val endSeconds: Int,
