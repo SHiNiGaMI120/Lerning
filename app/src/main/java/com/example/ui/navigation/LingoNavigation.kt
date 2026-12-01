@@ -88,6 +88,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.data.model.CefrLevel
 import com.example.ui.screens.resolveActiveLesson
+import com.example.data.curriculum.ReadingStoriesCatalog
 import com.example.data.curriculum.StoriesVideosCatalog
 import com.example.ui.screens.InteractiveStoriesScreen
 import com.example.ui.screens.ListeningScreen
@@ -96,6 +97,7 @@ import com.example.ui.screens.LingoDestination
 import com.example.ui.screens.ProgressGamificationScreen
 import com.example.ui.screens.PronunciationLabScreen
 import com.example.ui.screens.QuickTrainingScreen
+import com.example.ui.screens.ReadingStoriesScreen
 import com.example.ui.screens.RealVideosScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SmartReviewFsrsScreen
@@ -129,7 +131,7 @@ enum class PrimaryNavTab(
         testTag = "nav_tab_learning"
     ),
     STORIES(
-        destination = LingoDestination.STORIES,
+        destination = LingoDestination.READING,
         labelRes = R.string.nav_stories,
         selectedIcon = Icons.Filled.AutoStories,
         unselectedIcon = Icons.Outlined.AutoStories,
@@ -158,7 +160,8 @@ fun LingoDestination.parentPrimaryTab(): PrimaryNavTab = when (this) {
 
     LingoDestination.LEARNING -> PrimaryNavTab.PATH
 
-    LingoDestination.STORIES -> PrimaryNavTab.STORIES
+    LingoDestination.STORIES,
+    LingoDestination.READING -> PrimaryNavTab.STORIES
 
     LingoDestination.PROGRESS,
     LingoDestination.SETTINGS,
@@ -169,6 +172,7 @@ fun LingoDestination.isTopLevelTab(): Boolean =
     this == LingoDestination.HOME ||
         this == LingoDestination.LEARNING ||
         this == LingoDestination.STORIES ||
+        this == LingoDestination.READING ||
         this == LingoDestination.PROGRESS
 
 fun routeToDestination(route: String?): LingoDestination =
@@ -439,7 +443,7 @@ fun LingoNavHost(
                 lessonProgress = lessonProgress,
                 activeLesson = resolveActiveLesson(profile, lessonProgress),
                 dueCardsCount = reviewCards.count { it.language == homeLang.code && it.nextReviewEpochMs <= nowMs },
-                storyCountForLevel = { lvl -> StoriesVideosCatalog.stories.count { it.language == homeLang && it.cefrLevel == lvl } },
+                storyCountForLevel = { lvl -> ReadingStoriesCatalog.countFor(lvl, homeLang) },
                 openedLevel = openedCode?.let { CefrLevel.fromCode(it) },
                 onOpenLevel = { openedCode = it?.code },
                 onContinueLesson = onContinueLastLesson,
@@ -524,6 +528,41 @@ fun LingoNavHost(
                         bonusXp = bonusXp
                     )
                 }
+            )
+        }
+
+        composable(LingoDestination.READING.route) {
+            val readingDoneIds = lessonProgress
+                .filter { it.contentType == "reading" && it.completed }
+                .map { it.id.removePrefix("reading_") }
+                .toSet()
+            ReadingStoriesScreen(
+                profile = profile,
+                speechEngine = speechEngine,
+                completedStoryIds = readingDoneIds,
+                onSaveWord = { word, meaning, note ->
+                    lingoViewModel.saveSentenceToReview(
+                        sentence = word,
+                        arabic = meaning.ifBlank { "من قصة" },
+                        language = profile.currentLanguageEnum(),
+                        dialectCode = profile.currentDialectCode(),
+                        level = profile.currentLevelEnum(),
+                        grammarNote = note
+                    )
+                },
+                onStoryCompleted = { story ->
+                    lingoViewModel.completeLessonItem(
+                        progressId = "reading_" + story.id,
+                        language = story.language,
+                        level = story.cefrLevel,
+                        unitNumber = 1,
+                        lessonNumber = 1,
+                        contentType = "reading",
+                        score = 100
+                    )
+                },
+                onOpenInteractiveStories = { navController.navigateToDestination(LingoDestination.STORIES) },
+                onOpenVideos = { navController.navigateToDestination(LingoDestination.VIDEOS) }
             )
         }
 
